@@ -1,0 +1,9 @@
+{
+  "name": "go-mcp",
+  "version": "0.1.0",
+  "description": "Build MCP servers in Go with the official go-sdk: a proven project layout (thin main, API client, tools package), safe write tools with preview/confirm, in-memory end-to-end tests and a release pipeline.",
+  "author": {
+    "name": "Fernando Castellanos"
+  },
+  "keywords": ["mcp", "go", "golang", "model-context-protocol", "server", "scaffold"]
+}

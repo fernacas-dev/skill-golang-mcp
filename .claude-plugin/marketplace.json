@@ -1,0 +1,13 @@
+{
+  "name": "go-mcp-marketplace",
+  "owner": {
+    "name": "Fernando Castellanos"
+  },
+  "plugins": [
+    {
+      "name": "go-mcp",
+      "source": "./",
+      "description": "Skill for building MCP servers in Go (official go-sdk): scaffold, architecture, tool design, safety and tests."
+    }
+  ]
+}
