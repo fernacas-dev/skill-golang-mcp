@@ -34,18 +34,26 @@ it becomes the contract the client and tests are built against.
 
 ### 2. Scaffold from the template
 
-Pick the names with the user (or derive them sensibly) and run:
+Pick the names with the user (or derive them sensibly from the API's name) and run the
+skill's scaffold script — this exact path, through `bash`:
 
 ```bash
-<skill-dir>/scripts/scaffold.sh --dir ./acme-mcp --module github.com/acme/acme-mcp \
-  --name acme-mcp --server acme --env ACME --desc "the Acme ticketing API"
-cd acme-mcp && make check build
+bash "${CLAUDE_SKILL_DIR}/scripts/scaffold.sh" --dir ./acme-mcp \
+  --module github.com/acme/acme-mcp --name acme-mcp --server acme --env ACME \
+  --desc "the Acme ticketing API"
 ```
 
-`--name` is the binary, `--server` the short name used in MCP registrations, `--env` the
-prefix of `ACME_TOKEN`, `ACME_API_BASE`, `ACME_READ_ONLY`. The script refuses to write
-into a non-empty directory. Running `make check build` right away proves the toolchain
-works before you change anything.
+- `--name` is the binary, `--server` the short name used in MCP registrations, `--env`
+  the prefix of `ACME_TOKEN`, `ACME_API_BASE`, `ACME_READ_ONLY`; `--desc` is a noun
+  phrase that completes "MCP server for …", e.g. "the Acme ticketing API" (one plain line).
+- The script never prompts and refuses to write into a non-empty directory. It needs
+  only bash and Go ≥ 1.25; it runs `go mod tidy`, `go vet` and `go test`, so exit 0
+  means the new project builds and passes. If it fails, read its one-line error: a bad
+  argument, an old Go, or no network for `go mod tidy` (retry, or `--no-tidy` when the
+  SDK is already in the module cache).
+- Do not recreate the template by hand: the script and template are tested together.
+
+Then `cd acme-mcp && make check build` before changing anything.
 
 What you get (read `references/architecture.md` for the why of each part):
 
@@ -58,6 +66,7 @@ internal/tools/helpers.go addTool[In] (schema from tags, errors → IsError), ga
 internal/tools/items*.go  example read tools and a preview/confirm write tool
 internal/tools/e2e_test.go real server + real client in memory + fake API (httptest)
 Makefile, VERSION, scripts/release.sh, scripts/install.sh, README.md
+CLAUDE.md                 the project's conventions, for later Claude Code sessions
 ```
 
 ### 3. Adapt the API client
@@ -70,6 +79,12 @@ properties that matter: writes go through `Write` and are never retried; reads m
 the server still start, so the tools can tell the user what is wrong.
 
 ### 4. Write the tools
+
+The scaffold ships example tools (`list_items`, `get_item`, `create_item` in
+`items.go` / `items_write.go`, exercised by `e2e_test.go`) that call endpoints the real
+API does not have. If the user only asked for a skeleton, leave them as a working
+reference and say so; as soon as you write real tools, delete the examples together with
+their tests and the fake API routes, so no tool points at a nonexistent endpoint.
 
 Replace the `items` examples with the real domains: one file per domain
 (`projects.go`, `billing.go`…), each with a `registerX(s *mcp.Server)` called from
@@ -92,7 +107,8 @@ call writes exactly once; plus client tests for retries and path confinement. Ru
 `references/distribution.md` covers versioning with ldflags, `make release`
 (Linux/macOS/Windows packages + checksums + manifest), `make install` (registers the
 binary in Claude Code with the token read from stdin) and the JSON config for other
-clients. Update the README's tool table whenever tools change.
+clients. Update the README's tool table whenever tools change, and `CLAUDE.md` when a
+convention changes.
 
 ## Rules that matter most
 

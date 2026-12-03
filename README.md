@@ -24,6 +24,15 @@ When you ask Claude Code to create, extend, test or review a Go MCP server, the
 
 Then just ask, e.g. *"Create an MCP server in Go for our ticketing API"*.
 
+## Try it without installing
+
+```bash
+claude --plugin-dir /path/to/go-mcp-plugin
+```
+
+Loads the plugin for that session only. Inside, the skill runs the scaffold with
+`bash "${CLAUDE_SKILL_DIR}/scripts/scaffold.sh" …`; it needs bash and Go ≥ 1.25.
+
 ## Contents
 
 ```
@@ -40,6 +49,6 @@ skills/go-mcp-server/
 Scaffold a throwaway project and make sure it still passes:
 
 ```bash
-skills/go-mcp-server/scripts/scaffold.sh --dir /tmp/t --module example.com/t \
+bash skills/go-mcp-server/scripts/scaffold.sh --dir /tmp/t --module example.com/t \
   --name t-mcp --server t --env T --desc "a test API" && (cd /tmp/t && make check build)
 ```

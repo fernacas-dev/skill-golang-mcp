@@ -1,4 +1,4 @@
-// Package api is a client for the __DESC__ HTTP API.
+// Package api is the HTTP client for __DESC__.
 package api
 
 import (
